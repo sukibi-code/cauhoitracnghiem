@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Digital Skills Quiz – Thử thách kỹ năng số</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:clamp(14px,5vh,52px) 14px;max-width:760px;background:#f0f4fc;color:#172847;font:17px/1.5 system-ui,sans-serif}
+header,.row,button{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:0 4px 20px}small{color:#464dc3;font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:12px}
+h1{font-size:clamp(23px,5vw,34px);line-height:1.2;margin:5px 0}
+svg{width:17%;max-width:102px;flex:none}
+main{background:white;padding:clamp(16px,4vw,34px);border-radius:24px;box-shadow:0 12px 36px #233d7910}
+.row{font-size:15px;font-weight:650}
+#score{background:#fff2c9;color:#724706;padding:5px 12px;border-radius:30px}
+#track{display:flex;gap:5px;margin:14px 0 24px}
+i{height:7px;background:#e4e9f4;border-radius:8px;flex:1}
+.done{background:#514bd8}.current{background:#afaafa}
+h2{font-size:clamp(20px,4vw,25px);line-height:1.35;margin:7px 0 20px;outline:none}
+button{border:0;border-radius:13px;padding:13px 20px;font:inherit;font-weight:650;background:#4942cc;color:white;cursor:pointer}
+button:focus-visible{outline:3px solid #1165b4;outline-offset:3px}
+#choices button{width:100%;background:white;color:inherit;border:2px solid #dce3f0;text-align:left;margin:10px 0;padding:11px 14px;justify-content:flex-start;font-weight:500}
+span{background:#eef1fa;border-radius:9px;font-weight:750;min-width:34px;text-align:center;line-height:34px}
+#choices button:enabled:hover{background:#f4f3ff;border-color:#7772df}
+button:disabled{cursor:default}
+#choices .yes,#note.yes{background:#e6faf2;border-color:#218161;color:#10583f}
+#choices .no,#note.no{background:#fff0ef;border-color:#cc5245;color:#892d23}
+#note:not(:empty){padding:14px;border-radius:12px;margin-top:16px}
+#next{margin:22px 0 0 auto}
+#next:disabled{background:#e5eaf4;color:#53627d}
+footer{text-align:center;font-size:14px;color:#506080;margin:20px auto}
+</style>
+<header><div><small>Digital Skills Quiz</small><h1>Thử thách kỹ năng số</h1></div>
+<svg viewBox="0 0 110 92" aria-hidden="true"><g transform="rotate(-9 54 45)"><rect x="14" y="14" width="76" height="62" rx="17" fill="#262570"/><rect x="14" y="8" width="76" height="62" rx="17" fill="#5752da"/><path d="M32 40l13 13 26-28" fill="none" stroke="#b6ffdf" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><path fill="#ffb72e" d="M91 1Q91 16 107 18Q91 19 91 36Q89 19 74 18Q89 16 91 1M16 64Q16 76 29 77Q16 78 16 91Q15 78 2 77Q15 76 16 64"/></svg></header>
+<main>
+<div class="row"><div id="count"></div><div id="score"></div></div>
+<div id="track" aria-hidden="true"></div>
+<small id="topic"></small><h2 id="question" tabindex="-1"></h2>
+<div id="choices"></div>
+<div id="note" role="status"></div>
+<button id="next" disabled>Câu tiếp theo →</button>
+</main>
+<footer>Ứng dụng minh họa phục vụ học tập.</footer>
+<script>
+'use strict';
+const data=[
+[0,'Bạn vừa xóa nhầm một đoạn văn khi soạn thảo trên Windows. Tổ hợp phím nào giúp hoàn tác ngay?',['Ctrl + C','Ctrl + Z','Ctrl + V','Ctrl + S'],1,'Ctrl + Z hoàn tác thao tác gần nhất. Ctrl + C dùng để sao chép, Ctrl + V để dán và Ctrl + S để lưu.'],
+[1,'AI gợi ý một bài báo có tên tác giả và năm xuất bản. Bạn nên làm gì trước khi trích dẫn?',['Chép nguyên trích dẫn','Chỉ kiểm tra cách viết tên tác giả','Đề nghị AI cam kết nguồn có thật','Tìm bản gốc và đối chiếu nội dung'],3,'AI có thể tạo trích dẫn trông hợp lý. Hãy kiểm tra thông tin xuất bản và đọc đoạn liên quan trong bản gốc.'],
+[2,'Một bài đăng viết “Đã chốt giờ học mới”, nhưng thông báo gốc nói trường đang lấy ý kiến. Tiêu đề nào chính xác?',['Trường lấy ý kiến về đề xuất đổi giờ học','Giờ học mới có hiệu lực từ ngày mai','Trường đã duyệt giờ học mới','Tất cả lớp phải đổi lịch'],0,'Lấy ý kiến là bước tham khảo trước khi ra quyết định. Tiêu đề cần giữ đúng trạng thái của đề xuất.'],
+[3,'Bạn muốn thử dùng AI công cộng để tính điểm trung bình của lớp. Nên dùng dữ liệu nào?',['Bảng điểm thật kèm mã học viên','Ảnh chụp hồ sơ lớp','Bảng điểm tạo hoàn toàn bằng dữ liệu giả lập','Danh sách thật chỉ che họ tên'],2,'Dữ liệu giả lập đủ để thử phép tính. Mã học viên hoặc các chi tiết còn lại có thể làm lộ danh tính.'],
+[0,'Trong bảng tính, công thức nào cộng các ô từ B2 đến B11?',['=AVERAGE(B2:B11)','=SUM(B2:B11)','=COUNT(B2:B11)','=MAX(B2:B11)'],1,'SUM tính tổng. Dấu hai chấm xác định vùng liên tục gồm cả hai ô đầu và cuối.'],
+[3,'Một người gọi điện tự nhận là nhân viên hỗ trợ và yêu cầu đọc mã OTP. Bạn nên làm gì?',['Đọc mã nếu họ biết tên bạn','Gửi ảnh tin nhắn chứa mã','Đọc mã nếu họ nói tài khoản sắp bị khóa','Ngắt cuộc gọi và tự liên hệ kênh hỗ trợ chính thức'],3,'Mã OTP có thể xác nhận đăng nhập hoặc giao dịch. Hãy giữ kín mã và tự tìm kênh hỗ trợ đáng tin cậy.'],
+[2,'Một bức ảnh được chia sẻ như tin mới. Cách nào giúp kiểm tra ảnh từng xuất hiện trong bối cảnh khác?',['Đếm lượt chia sẻ','Xem độ phân giải','Tìm kiếm ngược bằng ảnh và đối chiếu ngày, địa điểm','Đọc bình luận được thích nhất'],2,'Các bản đăng cũ giúp nhận ra ảnh bị dùng sai bối cảnh. Cần đối chiếu thêm với nguồn gốc và chú thích ảnh.'],
+[1,'AI gợi ý điểm cho một bài tự luận giả lập. Giảng viên nên xử lý thế nào?',['Đối chiếu từng tiêu chí với bài làm và tự quyết định điểm','Chấp nhận ngay điểm do AI đề xuất','Lấy điểm cao nhất sau ba lần hỏi AI','Chấm theo độ dài bài viết'],0,'Giảng viên cần kiểm tra minh chứng trong bài, áp dụng hướng dẫn chấm và chịu trách nhiệm về kết quả.'],
+[3,'Bạn chỉ muốn ba người trong nhóm đọc tài liệu trực tuyến. Nên chọn quyền nào?',['Ai có liên kết cũng được sửa','Chỉ ba tài khoản được mời có quyền xem','Công khai tài liệu ở chế độ xem','Cho cả nhóm quyền quản trị'],1,'Chỉ cấp quyền cần thiết cho đúng người. Quyền xem đáp ứng yêu cầu đọc tài liệu.'],
+[0,'Bạn muốn khôi phục tài liệu nếu ổ cứng máy tính bị hỏng. Phương án nào phù hợp nhất?',['Tạo lối tắt trên màn hình','Đổi tên tệp mỗi tuần','Sao lưu sang ổ độc lập và thử khôi phục định kỳ','Chép tệp sang thư mục khác trên cùng ổ'],2,'Bản sao trên thiết bị độc lập vẫn có thể dùng khi ổ gốc hỏng. Thử khôi phục giúp phát hiện bản sao bị lỗi.']
+];
+const [count,score,track,topic,question,choices,note,next]=['count','score','track','topic','question','choices','note','next'].map(id=>document.getElementById(id));
+let index=0,points=0,locked=false;
+function progress(){
+score.textContent='Điểm '+points+'/10';
+track.replaceChildren();
+for(let j=0;j<10;j++){
+const bar=document.createElement('i');
+bar.className=j<index||j===index&&locked?'done':j===index?'current':'';
+track.append(bar);
+}}
+function show(){
+locked=false;next.disabled=true;next.textContent=index===9?'Xem kết quả →':'Câu tiếp theo →';
+note.textContent='';note.className='';choices.replaceChildren();
+const [type,title,answers,key,why]=data[index];
+count.textContent='Câu '+(index+1)+'/10';progress();
+topic.textContent=['Công nghệ thông tin','AI có trách nhiệm','Kiểm chứng nguồn','An toàn dữ liệu'][type];
+question.textContent=title;
+answers.forEach((answer,j)=>{
+const b=document.createElement('button'),label=document.createElement('span');
+label.textContent='ABCD'[j];b.append(label,answer);choices.append(b);
+b.onclick=()=>{
+if(locked)return;
+locked=true;
+const ok=j===key;
+if(ok)points++;
+for(const item of choices.children)item.disabled=true;
+choices.children[key].className='yes';
+if(!ok)b.className='no';
+note.className=ok?'yes':'no';
+note.textContent=(ok?'Chính xác! ':'Chưa đúng. ')+'Đáp án '+('ABCD'[key])+'. '+why;
+progress();next.disabled=false;next.focus();
+};
+});
+question.focus();
+}
+next.onclick=()=>{
+if(index===10){index=points=0;show();return}
+if(!locked)return;
+if(++index<10){show();return}
+progress();count.textContent='Đã trả lời 10/10';topic.textContent='Kết quả';
+question.textContent='Bạn trả lời đúng '+points+'/10 câu.';
+choices.replaceChildren();note.className='';
+note.textContent=points===10?'Tuyệt vời! Bạn đã hoàn thành chính xác cả 10 câu.':'Bạn có thể chơi lại để ôn những câu còn nhầm.';
+next.textContent='Chơi lại ↻';question.focus();
+};
+show();
+</script></html>
